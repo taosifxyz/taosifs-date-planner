@@ -1,0 +1,483 @@
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Taosif's Date Planner</title>  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">  <style>
+    *{
+      margin:0;
+      padding:0;
+      box-sizing:border-box;
+    }
+
+    body{
+      font-family:'Poppins',sans-serif;
+      min-height:100vh;
+      background:
+        radial-gradient(circle at top left,#ffe9f3 0%,transparent 35%),
+        radial-gradient(circle at bottom right,#ffdce9 0%,transparent 35%),
+        linear-gradient(135deg,#fff4f8,#ffe7f0 45%,#ffdbe9);
+      padding:10px;
+    }
+
+    .app{
+      width:100%;
+      min-height:calc(100vh - 20px);
+      display:flex;
+      justify-content:center;
+      align-items:center;
+    }
+
+    .card{
+      width:100%;
+      max-width:430px;
+      min-height:92vh;
+      background:rgba(255,255,255,0.9);
+      backdrop-filter:blur(18px);
+      border:1px solid rgba(255,255,255,0.6);
+      border-radius:34px;
+      padding:28px 22px;
+      display:flex;
+      flex-direction:column;
+      justify-content:center;
+      text-align:center;
+      box-shadow:
+        0 18px 50px rgba(255,105,180,0.18),
+        0 4px 16px rgba(255,255,255,0.55) inset;
+      animation:fadeUp .45s ease;
+      position:relative;
+    }
+
+    @keyframes fadeUp{
+      from{
+        opacity:0;
+        transform:translateY(18px);
+      }
+      to{
+        opacity:1;
+        transform:translateY(0);
+      }
+    }
+
+    .hidden{
+      display:none;
+    }
+
+    .badge{
+      display:inline-block;
+      padding:8px 16px;
+      border-radius:999px;
+      background:#fff0f6;
+      color:#c2256f;
+      font-size:.78rem;
+      font-weight:700;
+      letter-spacing:.4px;
+      margin-bottom:20px;
+      align-self:center;
+    }
+
+    h1{
+      font-family:'Playfair Display',serif;
+      font-size:1.9rem;
+      color:#c2256f;
+      line-height:1.2;
+      margin-bottom:16px;
+      text-transform:uppercase;
+    }
+
+    p{
+      color:#6f5562;
+      font-size:.98rem;
+      line-height:1.8;
+      margin-bottom:22px;
+      text-transform:lowercase;
+    }
+
+    .funny-box{
+      background:linear-gradient(135deg,#fff3f8,#ffe8f1);
+      border:1px solid #ffd5e4;
+      border-radius:26px;
+      padding:24px 20px;
+      margin-bottom:24px;
+      box-shadow:0 10px 24px rgba(255,105,180,0.12);
+    }
+
+    .funny-box .emoji{
+      font-size:3rem;
+      margin-bottom:14px;
+    }
+
+    .funny-box .line1{
+      font-size:1rem;
+      color:#5f3f4d;
+      margin-bottom:10px;
+      text-transform:lowercase;
+    }
+
+    .funny-box .line2{
+      font-size:.92rem;
+      color:#8a6272;
+      text-transform:lowercase;
+    }
+
+    input,select,button{
+      width:100%;
+      border:none;
+      border-radius:18px;
+      padding:15px 16px;
+      font-size:.98rem;
+      font-family:'Poppins',sans-serif;
+      margin-top:12px;
+      transition:.25s ease;
+    }
+
+    input,select{
+      background:#fff7fa;
+      border:1px solid #f7d7e5;
+      color:#5a3b49;
+      outline:none;
+      text-transform:lowercase;
+    }
+
+    input:focus,select:focus{
+      border-color:#ff7cb5;
+      box-shadow:0 0 0 4px rgba(255,124,181,0.15);
+    }
+
+    .primary{
+      background:linear-gradient(135deg,#ff5fa2,#ff3d8d);
+      color:white;
+      font-weight:600;
+      cursor:pointer;
+      box-shadow:0 10px 22px rgba(255,79,154,0.28);
+      text-transform:lowercase;
+    }
+
+    .primary:hover{
+      transform:translateY(-2px);
+    }
+
+    .back-btn{
+      position:absolute;
+      top:18px;
+      left:18px;
+      width:auto;
+      padding:10px 16px;
+      border-radius:14px;
+      background:#fff3f7;
+      color:#8a6272;
+      font-weight:600;
+      cursor:pointer;
+      border:1px solid #ffd8e6;
+      text-transform:lowercase;
+    }
+
+    .small-note{
+      margin-top:18px;
+      font-size:.9rem;
+      color:#8a6272;
+      text-transform:lowercase;
+    }
+
+    .food-grid{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:10px;
+      margin-top:8px;
+    }
+
+    .food-btn{
+      background:#fff4f8;
+      color:#c2256f;
+      border:1px solid #ffd3e3;
+      cursor:pointer;
+      font-weight:600;
+      min-height:64px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      text-align:center;
+      line-height:1.25;
+      text-transform:lowercase;
+    }
+
+    .food-btn.selected{
+      background:linear-gradient(135deg,#ffe0ec,#ffd1e3);
+      border-color:#ff5fa2;
+      box-shadow:0 8px 20px rgba(255,95,162,0.22);
+    }
+
+    .summary{
+      margin-top:16px;
+      background:#fff6fa;
+      border:1px solid #ffdbe8;
+      border-radius:22px;
+      padding:18px;
+      text-align:left;
+      line-height:1.9;
+      color:#5f3f4d;
+      font-size:.95rem;
+      text-transform:lowercase;
+    }
+
+    .summary div{
+      margin-bottom:10px;
+    }
+
+    .summary div:last-child{
+      margin-bottom:0;
+    }
+
+    .footer-note{
+      margin-top:22px;
+      font-size:.92rem;
+      color:#7a5a68;
+      text-transform:lowercase;
+    }
+
+    input[type="date"]:invalid::before{
+      content:"when should i steal you for a day?";
+      color:#8a6272;
+    }
+  </style></head><body>  <div class="app"><!-- SCREEN 1 -->
+<div class="card" id="screen1">
+
+  <div class="badge">Taosif's Date Planner</div>
+
+  <div class="funny-box">
+    <div class="emoji">☕📱💬</div>
+    <div class="line1">
+      Inspired by endless chatter, unfiltered stories, and the beautiful distraction of you.
+    </div>
+    <div class="line2">
+      Side effects may include a sudden appreciation for your sarcasm, losing all track of time, endless debates and sharing too many secrets...
+    </div>
+  </div>
+
+  <p>
+    shawon, i think it’s about time we took this offline.
+    let me take you out on a date, shall we?
+  </p>
+
+  <button class="primary" onclick="nextScreen()">
+    yes, i'd love to
+  </button>
+
+  <div class="small-note">
+    No is not an option
+  </div>
+
+</div>
+
+<!-- SCREEN 2 -->
+<div class="card hidden" id="screen2">
+
+  <button class="back-btn" onclick="goBack('screen1','screen2')">
+    back
+  </button>
+
+  <div class="badge">Taosif's Date Planner</div>
+
+  <h1>Let's plan our day</h1>
+
+  <p>
+    pick a date in august 2026.
+    dates before the 13th are unavailable due to my exams...
+  </p>
+
+  <input
+    type="date"
+    id="date"
+    value=""
+    min="2026-08-13"
+    max="2026-08-31"
+    required
+  >
+
+  <select id="time" required>
+    <option value="" selected disabled hidden>
+      what time should our story begin?
+    </option>
+    <option>1:00 pm</option>
+    <option>2:00 pm</option>
+    <option>3:00 pm</option>
+    <option>4:00 pm</option>
+    <option>5:00 pm</option>
+    <option>6:00 pm</option>
+  </select>
+
+  <select id="plan" required>
+    <option value="" selected disabled hidden>
+      what kind of date are we having?
+    </option>
+    <option>cat cafe</option>
+    <option>yumcha</option>
+    <option>shahabuddin park</option>
+    <option>diyabari kayaking</option>
+    <option>badminton court</option>
+    <option>cineplex</option>
+    <option>neela market</option>
+    <option>north end (coffee)</option>
+    <option>evening walk</option>
+    <option>your favorite place</option>
+  </select>
+
+  <button class="primary" onclick="foodScreen()">
+    next: choose the food
+  </button>
+
+</div>
+
+<!-- SCREEN 3 -->
+<div class="card hidden" id="screen3">
+
+  <button class="back-btn" onclick="goBack('screen2','screen3')">
+    back
+  </button>
+
+  <div class="badge">Taosif's Date Planner</div>
+
+  <h1>WHAT SHOULD WE EAT?</h1>
+
+  <p>
+    this might be the hardest decision of the entire date.
+  </p>
+
+  <div class="food-grid">
+
+    <button class="food-btn" onclick="selectFood(this)">pizza</button>
+
+    <button class="food-btn" onclick="selectFood(this)">burgers</button>
+
+    <button class="food-btn" onclick="selectFood(this)">pasta</button>
+
+    <button class="food-btn" onclick="selectFood(this)">ramen</button>
+
+    <button class="food-btn" onclick="selectFood(this)">steaks & grills</button>
+
+    <button class="food-btn" onclick="selectFood(this)">ice creams</button>
+
+    <button class="food-btn" onclick="selectFood(this)">mineral water (20/-)</button>
+
+  </div>
+
+  <button class="primary" onclick="finishDate()">
+    it's a date!! <3
+  </button>
+
+</div>
+
+<!-- SCREEN 4 -->
+<div class="card hidden" id="screen4">
+
+  <button class="back-btn" onclick="goBack('screen3','screen4')">
+    back
+  </button>
+
+  <div class="badge">Taosif's Date Planner</div>
+
+  <h1>IT'S A DATE!!</h1>
+
+  <p>
+    between Taosif and Shawon
+  </p>
+
+  <div class="summary" id="summary"></div>
+
+  <p class="footer-note">
+    counting down the days until i get to hear your non stop gossips...
+  </p>
+
+</div>
+
+  </div>  <script>
+
+    let chosenFood = 'you pick';
+
+    function nextScreen(){
+
+      document.getElementById('screen1').classList.add('hidden');
+      document.getElementById('screen2').classList.remove('hidden');
+    }
+
+    function goBack(previous,current){
+
+      document.getElementById(current).classList.add('hidden');
+      document.getElementById(previous).classList.remove('hidden');
+    }
+
+    function foodScreen(){
+
+      const date = document.getElementById('date').value;
+      const time = document.getElementById('time').value;
+      const plan = document.getElementById('plan').value;
+
+      if(!date || !time || !plan){
+        alert('please complete all the details first.');
+        return;
+      }
+
+      document.getElementById('screen2').classList.add('hidden');
+      document.getElementById('screen3').classList.remove('hidden');
+    }
+
+    function selectFood(btn){
+
+      document.querySelectorAll('.food-btn')
+        .forEach(b => b.classList.remove('selected'));
+
+      btn.classList.add('selected');
+
+      chosenFood = btn.textContent;
+    }
+
+    function finishDate(){
+
+      const date = document.getElementById('date').value;
+      const time = document.getElementById('time').value;
+      const plan = document.getElementById('plan').value;
+
+      const formatted = new Date(date).toLocaleDateString(
+        'en-US',
+        {
+          weekday:'long',
+          day:'numeric',
+          month:'long',
+          year:'numeric'
+        }
+      );
+
+      document.getElementById('summary').innerHTML = `
+        <div><strong>date:</strong> ${formatted}</div>
+        <div><strong>time:</strong> ${time}</div>
+        <div><strong>plan:</strong> ${plan}</div>
+        <div><strong>food:</strong> ${chosenFood}</div>
+      `;
+
+      document.getElementById('screen3').classList.add('hidden');
+      document.getElementById('screen4').classList.remove('hidden');
+
+      const message =
+`I SAID YES, Taosif! 
+
+date: ${formatted}
+time: ${time}
+plan: ${plan}
+food: ${chosenFood}
+
+see you soon.`;
+
+      const phone = '8801303435260';
+
+      const url =
+        `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
+
+      setTimeout(() => {
+        window.open(url, '_blank');
+      }, 2500);
+    }
+
+  </script></body>
+</html>
+```"/>
